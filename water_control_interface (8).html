@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaControl IA - Système de Gestion Intelligent</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --secondary: #ff006e;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff3333;
+            --bg-dark: #0a0e27;
+            --bg-card: #131829;
+            --bg-card-hover: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #8892b0;
+            --border: #1f2937;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.3;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.15) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: rgba(19, 24, 41, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .btn-ai {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--secondary), #d10056);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-ai:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 0, 110, 0.5);
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: rgba(19, 24, 41, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        /* Water Level Display */
+        .water-display {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .status-badge.auto {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-badge.manual {
+            background: rgba(255, 170, 0, 0.15);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .status-badge.auto .status-dot {
+            background: var(--success);
+        }
+
+        .status-badge.manual .status-dot {
+            background: var(--warning);
+        }
+
+        .level-container {
+            position: relative;
+            height: 350px;
+            background: rgba(10, 14, 39, 0.6);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(180deg, rgba(0, 212, 255, 0.8), rgba(0, 153, 204, 0.9));
+            transition: height 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+        }
+
+        .water-fill::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -100%;
+            width: 200%;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: wave 3s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+
+        .level-markers {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        .marker {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .marker::before {
+            content: '';
+            width: 20px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.4);
+            margin-right: 10px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: rgba(10, 14, 39, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            background: rgba(10, 14, 39, 0.8);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 120px;
+            display: inline-block;
+        }
+
+        .metric-unit {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-left: 5px;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .mode-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-btn {
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .control-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .control-btn.inject {
+            background: linear-gradient(135deg, var(--success), #00cc70);
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .control-btn.inject:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 255, 136, 0.5);
+        }
+
+        .control-btn.stop {
+            background: linear-gradient(135deg, var(--danger), #cc0000);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 51, 51, 0.3);
+        }
+
+        .control-btn.stop:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 51, 51, 0.5);
+        }
+
+        .control-btn.idle {
+            background: rgba(136, 146, 176, 0.2);
+            color: var(--text-secondary);
+            border: 2px solid var(--border);
+        }
+
+        .control-btn.idle:hover {
+            background: rgba(136, 146, 176, 0.3);
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Alerts */
+        .alerts {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-icon {
+            font-size: 24px;
+        }
+
+        .alert.warning {
+            background: rgba(255, 170, 0, 0.15);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .alert.danger {
+            background: rgba(255, 51, 51, 0.15);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert.success {
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        /* AI Page */
+        .ai-page {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .ai-page.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .back-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .ai-header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.2), rgba(0, 212, 255, 0.2));
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .ai-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ai-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .ai-advice {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .advice-card {
+            background: rgba(19, 24, 41, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .advice-card:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 8px 30px rgba(255, 0, 110, 0.2);
+        }
+
+        .advice-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .advice-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .recommendation {
+            margin-top: 10px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid var(--primary);
+            border-radius: 8px;
+        }
+
+        .recommendation strong {
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: rgba(19, 24, 41, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            height: 300px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        canvas {
+            max-height: 250px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .ai-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Alert Modal */
+        .alert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .alert-modal.active {
+            display: flex;
+        }
+
+        .alert-modal-content {
+            background: linear-gradient(135deg, rgba(255, 51, 51, 0.2), rgba(255, 0, 0, 0.1));
+            border: 3px solid var(--danger);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+            box-shadow: 0 20px 60px rgba(255, 51, 51, 0.5);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-modal-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: shake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .alert-modal h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            color: var(--danger);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .alert-modal p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .alert-modal-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--danger), #cc0000);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 51, 51, 0.4);
+        }
+
+        .alert-modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 51, 51, 0.6);
+        }
+
+        .alert-modal-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-box {
+            background: rgba(19, 24, 41, 0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 50px;
+            width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.3);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .login-logo h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .login-logo p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .login-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .login-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-input {
+            padding: 15px 20px;
+            background: rgba(10, 14, 39, 0.6);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .login-btn {
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.4);
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-error {
+            background: rgba(255, 51, 51, 0.15);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .app-content {
+            display: none;
+        }
+
+        .app-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-logo">
+                <div class="login-logo-icon">💧</div>
+                <h1>AquaControl IA</h1>
+                <p>Système de Gestion Intelligent</p>
+            </div>
+            
+            <form class="login-form" id="loginForm">
+                <div class="login-error" id="loginError">
+                    ⚠️ Identifiant ou mot de passe incorrect
+                </div>
+                
+                <div class="login-input-group">
+                    <label class="login-label">Identifiant</label>
+                    <input 
+                        type="text" 
+                        class="login-input" 
+                        id="username" 
+                        placeholder="Entrez votre identifiant"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+                
+                <div class="login-input-group">
+                    <label class="login-label">Mot de passe</label>
+                    <input 
+                        type="password" 
+                        class="login-input" 
+                        id="password" 
+                        placeholder="Entrez votre mot de passe"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    🔐 Se Connecter
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-content" id="appContent">
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">💧</div>
+                <h1>AquaControl IA</h1>
+            </div>
+            <div class="header-actions">
+                <div class="time" id="currentTime">--:--</div>
+                <button class="btn-ai" id="btnAI">
+                    <span>🤖</span>
+                    <span>Assistant IA</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Control Page -->
+        <div class="main-content" id="mainPage">
+            <!-- Water Display -->
+            <div class="card water-display">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="font-family: 'Orbitron', sans-serif; font-size: 24px;">Niveau d'Eau</h2>
+                    <span class="status-badge auto" id="statusBadge">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Mode Automatique</span>
+                    </span>
+                </div>
+
+                <div class="level-container">
+                    <div class="water-fill" id="waterFill">
+                        <span id="levelPercent">0%</span>
+                    </div>
+                    <div class="level-markers">
+                        <div class="marker" style="top: 0%;">100%</div>
+                        <div class="marker" style="top: 25%;">75%</div>
+                        <div class="marker" style="top: 50%;">50%</div>
+                        <div class="marker" style="top: 75%;">25%</div>
+                        <div class="marker" style="bottom: 0%;">0%</div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid" style="margin-top: 20px;">
+                    <div class="metric-card">
+                        <div class="metric-label">Pression</div>
+                        <div class="metric-value" id="pressure">0.0<span class="metric-unit">bar</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Débit</div>
+                        <div class="metric-value" id="flow">0<span class="metric-unit">L/h</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Température</div>
+                        <div class="metric-value" id="temperature">0<span class="metric-unit">°C</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Qualité</div>
+                        <div class="metric-value" id="quality">0<span class="metric-unit">%</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Turbidité</div>
+                        <div class="metric-value" id="turbidity">0<span class="metric-unit">NTU</span></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">pH</div>
+                        <div class="metric-value" id="ph">0.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="card control-panel">
+                    <h2 style="font-family: 'Orbitron', sans-serif; font-size: 24px; margin-bottom: 20px;">Contrôles</h2>
+                    
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" id="btnAuto">🤖 Automatique</button>
+                        <button class="mode-btn" id="btnManual">👤 Manuel</button>
+                    </div>
+
+                    <div class="control-buttons">
+                        <button class="control-btn inject" id="btnInject" disabled>
+                            <span>💉</span>
+                            <span>Injecter Eau Traitée</span>
+                        </button>
+                        <button class="control-btn stop" id="btnStop" disabled>
+                            <span>🛑</span>
+                            <span>Arrêter Injection</span>
+                        </button>
+                        <button class="control-btn idle" id="btnIdle" disabled>
+                            <span>⏸️</span>
+                            <span>Mettre en Veille</span>
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <div class="metric-label">Volume Injecté Aujourd'hui</div>
+                        <div class="metric-value" id="volumeToday">0<span class="metric-unit">L</span></div>
+                    </div>
+                </div>
+
+                <!-- Alerts -->
+                <div class="card">
+                    <h2 style="font-family: 'Orbitron', sans-serif; font-size: 24px; margin-bottom: 20px;">Alertes & Notifications</h2>
+                    <div class="alerts" id="alertsContainer">
+                        <div class="alert success">
+                            <span class="alert-icon">✅</span>
+                            <span>Système opérationnel - Tous les paramètres normaux</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Page -->
+        <div class="ai-page" id="aiPage">
+            <button class="back-btn" id="btnBack">
+                <span>←</span>
+                <span>Retour au Contrôle</span>
+            </button>
+
+            <div class="ai-header">
+                <h2>🤖 Assistant IA Prédictif</h2>
+                <p style="color: var(--text-secondary); margin-top: 10px;">Conseils intelligents basés sur l'analyse météo, événements et consommation historique</p>
+            </div>
+
+            <div class="ai-content">
+                <div class="ai-advice">
+                    <div class="advice-card">
+                        <div class="advice-title">
+                            <span>🌦️</span>
+                            <span>Analyse Météorologique</span>
+                        </div>
+                        <div class="advice-text" id="weatherAdvice">
+                            Analyse en cours...
+                        </div>
+                    </div>
+
+                    <div class="advice-card">
+                        <div class="advice-title">
+                            <span>🎄</span>
+                            <span>Événements & Fêtes</span>
+                        </div>
+                        <div class="advice-text" id="eventsAdvice">
+                            Analyse en cours...
+                        </div>
+                    </div>
+
+                    <div class="advice-card">
+                        <div class="advice-title">
+                            <span>📊</span>
+                            <span>Tendance de Consommation</span>
+                        </div>
+                        <div class="advice-text" id="trendAdvice">
+                            Analyse en cours...
+                        </div>
+                    </div>
+
+                    <div class="advice-card">
+                        <div class="advice-title">
+                            <span>💡</span>
+                            <span>Recommandation IA</span>
+                        </div>
+                        <div class="recommendation" id="aiRecommendation">
+                            <strong>Niveau optimal recommandé:</strong> Calcul en cours...
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="chart-container">
+                        <div class="chart-title">📈 Consommation sur 7 Jours</div>
+                        <canvas id="consumptionChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">🌡️ Prévisions & Niveau Optimal</div>
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div class="alert-modal" id="alertModal">
+        <div class="alert-modal-content">
+            <div class="alert-modal-icon">🚨</div>
+            <h2>⚠️ Alerte Critique ⚠️</h2>
+            <p>
+                Le niveau d'eau a atteint <strong style="color: var(--danger); font-size: 24px;">40%</strong>.<br>
+                Intervention nécessaire immédiatement !
+            </p>
+            <button class="alert-modal-btn" id="confirmAlert">
+                ✓ J'ai bien compris
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // ==================== LOGIN AUTHENTICATION ====================
+        const VALID_USERNAME = 'group4';
+        const VALID_PASSWORD = 'groupe4';
+
+        // Check if already logged in (session storage)
+        if (sessionStorage.getItem('authenticated') === 'true') {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appContent').classList.add('active');
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+                // Successful login
+                sessionStorage.setItem('authenticated', 'true');
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appContent').classList.add('active');
+                
+                // Initialize the system after login
+                updateTime();
+                updateWaterLevel(systemState.waterLevel);
+                updateMetrics();
+                checkAlerts();
+            } else {
+                // Failed login
+                errorDiv.classList.add('show');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('username').focus();
+                
+                // Hide error after 3 seconds
+                setTimeout(() => {
+                    errorDiv.classList.remove('show');
+                }, 3000);
+            }
+        });
+
+        // ==================== MAIN APPLICATION ====================
+        // System State
+        let systemState = {
+            mode: 'auto',
+            waterLevel: 60,
+            pressure: 2.3,
+            flow: 145,
+            temperature: 18,
+            quality: 94,
+            turbidity: 1.2,
+            ph: 7.1,
+            volumeToday: 0,
+            isInjecting: false,
+            isIdle: false,
+            targetLevel: 65,
+            lastAlerts: '', // Store last alerts HTML to prevent duplication
+            alertShown: false, // Track if critical alert was shown
+            alertSound: null // Store audio object
+        };
+
+        // Create alert sound (using Web Audio API for beep)
+        function createAlertSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800; // Frequency in Hz
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Play alert sound repeatedly
+        let alertSoundInterval = null;
+        function playAlertSound() {
+            createAlertSound();
+            // Repeat every 2 seconds
+            alertSoundInterval = setInterval(createAlertSound, 2000);
+        }
+
+        function stopAlertSound() {
+            if (alertSoundInterval) {
+                clearInterval(alertSoundInterval);
+                alertSoundInterval = null;
+            }
+        }
+
+        // Show critical alert modal
+        function showCriticalAlert() {
+            if (!systemState.alertShown) {
+                systemState.alertShown = true;
+                document.getElementById('alertModal').classList.add('active');
+                playAlertSound();
+            }
+        }
+
+        // Confirm alert button
+        document.getElementById('confirmAlert').addEventListener('click', function() {
+            document.getElementById('alertModal').classList.remove('active');
+            stopAlertSound();
+            // Alert can be shown again if level drops to 40% again after going up
+            setTimeout(() => {
+                systemState.alertShown = false;
+            }, 5000); // Reset after 5 seconds
+        });
+
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Update water level display
+        function updateWaterLevel(level) {
+            const waterFill = document.getElementById('waterFill');
+            const levelPercent = document.getElementById('levelPercent');
+            
+            waterFill.style.height = level + '%';
+            levelPercent.textContent = level + '%';
+            
+            systemState.waterLevel = level;
+            checkAlerts();
+        }
+
+        // Update metrics
+        function updateMetrics() {
+            document.getElementById('pressure').innerHTML = systemState.pressure.toFixed(1) + '<span class="metric-unit">bar</span>';
+            document.getElementById('flow').innerHTML = Math.round(systemState.flow) + '<span class="metric-unit">L/h</span>';
+            document.getElementById('temperature').innerHTML = Math.round(systemState.temperature) + '<span class="metric-unit">°C</span>';
+            document.getElementById('quality').innerHTML = Math.round(systemState.quality) + '<span class="metric-unit">%</span>';
+            document.getElementById('turbidity').innerHTML = systemState.turbidity.toFixed(1) + '<span class="metric-unit">NTU</span>';
+            document.getElementById('ph').innerHTML = systemState.ph.toFixed(1);
+            document.getElementById('volumeToday').innerHTML = Math.round(systemState.volumeToday) + '<span class="metric-unit">L</span>';
+        }
+
+        // Check alerts
+        function checkAlerts() {
+            const alertsContainer = document.getElementById('alertsContainer');
+            let alertsHTML = '';
+
+            if (systemState.waterLevel < 40) {
+                alertsHTML += `
+                    <div class="alert danger">
+                        <span class="alert-icon">⚠️</span>
+                        <span>ALERTE: Niveau d'eau critique (${systemState.waterLevel}%)</span>
+                    </div>
+                `;
+            } else if (systemState.waterLevel < 50) {
+                alertsHTML += `
+                    <div class="alert warning">
+                        <span class="alert-icon">⚠️</span>
+                        <span>Attention: Niveau d'eau bas (${systemState.waterLevel}%)</span>
+                    </div>
+                `;
+            } else if (systemState.waterLevel > 80) {
+                alertsHTML += `
+                    <div class="alert warning">
+                        <span class="alert-icon">📈</span>
+                        <span>Niveau d'eau élevé (${systemState.waterLevel}%)</span>
+                    </div>
+                `;
+            }
+
+            if (systemState.pressure < 2.0) {
+                alertsHTML += `
+                    <div class="alert warning">
+                        <span class="alert-icon">📉</span>
+                        <span>Pression faible détectée (${systemState.pressure.toFixed(1)} bar)</span>
+                    </div>
+                `;
+            }
+
+            if (systemState.quality < 85) {
+                alertsHTML += `
+                    <div class="alert warning">
+                        <span class="alert-icon">💧</span>
+                        <span>Qualité de l'eau à surveiller (${systemState.quality}%)</span>
+                    </div>
+                `;
+            }
+
+            if (alertsHTML === '') {
+                alertsHTML = `
+                    <div class="alert success">
+                        <span class="alert-icon">✅</span>
+                        <span>Système opérationnel - Tous les paramètres normaux</span>
+                    </div>
+                `;
+            }
+
+            // Only update DOM if alerts have changed
+            if (alertsHTML !== systemState.lastAlerts) {
+                alertsContainer.innerHTML = alertsHTML;
+                systemState.lastAlerts = alertsHTML;
+            }
+        }
+
+        // Mode toggle
+        document.getElementById('btnAuto').addEventListener('click', function() {
+            systemState.mode = 'auto';
+            document.getElementById('btnAuto').classList.add('active');
+            document.getElementById('btnManual').classList.remove('active');
+            document.getElementById('statusBadge').className = 'status-badge auto';
+            document.getElementById('statusText').textContent = 'Mode Automatique';
+            
+            // Disable manual controls
+            document.getElementById('btnInject').disabled = true;
+            document.getElementById('btnStop').disabled = true;
+            document.getElementById('btnIdle').disabled = true;
+        });
+
+        document.getElementById('btnManual').addEventListener('click', function() {
+            systemState.mode = 'manual';
+            document.getElementById('btnManual').classList.add('active');
+            document.getElementById('btnAuto').classList.remove('active');
+            document.getElementById('statusBadge').className = 'status-badge manual';
+            document.getElementById('statusText').textContent = 'Mode Manuel';
+            
+            // Enable manual controls
+            document.getElementById('btnInject').disabled = false;
+            document.getElementById('btnStop').disabled = false;
+            document.getElementById('btnIdle').disabled = false;
+        });
+
+        // Control buttons
+        document.getElementById('btnInject').addEventListener('click', function() {
+            if (systemState.mode === 'manual') {
+                systemState.isInjecting = true;
+                systemState.isIdle = false;
+                const alertsContainer = document.getElementById('alertsContainer');
+                const newAlert = document.createElement('div');
+                newAlert.className = 'alert success';
+                newAlert.innerHTML = `
+                    <span class="alert-icon">💉</span>
+                    <span>Injection d'eau traitée en cours...</span>
+                `;
+                alertsContainer.insertBefore(newAlert, alertsContainer.firstChild);
+            }
+        });
+
+        document.getElementById('btnStop').addEventListener('click', function() {
+            if (systemState.mode === 'manual') {
+                systemState.isInjecting = false;
+                systemState.isIdle = false;
+                const alertsContainer = document.getElementById('alertsContainer');
+                const newAlert = document.createElement('div');
+                newAlert.className = 'alert warning';
+                newAlert.innerHTML = `
+                    <span class="alert-icon">🛑</span>
+                    <span>Injection arrêtée - Consommation naturelle active</span>
+                `;
+                alertsContainer.insertBefore(newAlert, alertsContainer.firstChild);
+            }
+        });
+
+        document.getElementById('btnIdle').addEventListener('click', function() {
+            if (systemState.mode === 'manual') {
+                systemState.isInjecting = false;
+                systemState.isIdle = true;
+                const alertsContainer = document.getElementById('alertsContainer');
+                const newAlert = document.createElement('div');
+                newAlert.className = 'alert warning';
+                newAlert.innerHTML = `
+                    <span class="alert-icon">⏸️</span>
+                    <span>Système en veille - Niveau descend naturellement</span>
+                `;
+                alertsContainer.insertBefore(newAlert, alertsContainer.firstChild);
+            }
+        });
+
+        // Navigation
+        document.getElementById('btnAI').addEventListener('click', function() {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('aiPage').classList.add('active');
+            initAIPage();
+        });
+
+        document.getElementById('btnBack').addEventListener('click', function() {
+            document.getElementById('aiPage').classList.remove('active');
+            document.getElementById('mainPage').style.display = 'grid';
+        });
+
+        // AI Page
+        let consumptionChart, forecastChart;
+
+        function initAIPage() {
+            // Weather advice
+            const weatherConditions = ['☀️ Ensoleillé', '🌧️ Pluvieux', '⛅ Nuageux', '🌦️ Averses'];
+            const currentWeather = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+            
+            document.getElementById('weatherAdvice').innerHTML = `
+                <strong>Conditions actuelles:</strong> ${currentWeather}<br><br>
+                Prévisions 7 jours: Pluies modérées attendues jeudi et vendredi (15-20mm). 
+                Le système recommande de maintenir un niveau légèrement plus bas pour anticiper 
+                le remplissage naturel de la nappe.
+                <div class="recommendation" style="margin-top: 15px;">
+                    <strong>Action recommandée:</strong> Réduire le niveau cible à 70% d'ici mercredi
+                </div>
+            `;
+
+            // Events advice
+            const today = new Date();
+            const isDecember = today.getMonth() === 11;
+            
+            if (isDecember) {
+                document.getElementById('eventsAdvice').innerHTML = `
+                    <strong>🎄 Période des Fêtes Détectée</strong><br><br>
+                    Historique: La consommation augmente de +35% pendant les fêtes de fin d'année.
+                    Pic attendu entre le 24-26 décembre et le 31 décembre au 1er janvier.
+                    <div class="recommendation" style="margin-top: 15px;">
+                        <strong>Préparation suggérée:</strong> Augmenter le niveau cible à 85% avant le 23 décembre
+                    </div>
+                `;
+            } else {
+                document.getElementById('eventsAdvice').innerHTML = `
+                    Aucun événement majeur détecté dans les 14 prochains jours. 
+                    Consommation normale anticipée. Le système maintient les paramètres standards.
+                `;
+            }
+
+            // Trend advice
+            document.getElementById('trendAdvice').innerHTML = `
+                <strong>Analyse des 30 derniers jours:</strong><br>
+                • Consommation moyenne: 3,240 L/jour<br>
+                • Pic maximum: 4,850 L (dimanche dernier)<br>
+                • Tendance: +12% vs mois précédent<br><br>
+                L'IA détecte une augmentation progressive liée à l'approche de l'hiver 
+                et aux fêtes. Ajustement automatique des seuils en cours.
+            `;
+
+            // AI Recommendation
+            const optimalLevel = Math.floor(70 + Math.random() * 15);
+            document.getElementById('aiRecommendation').innerHTML = `
+                <strong>Niveau optimal recommandé: ${optimalLevel}%</strong><br><br>
+                Basé sur l'analyse de: météo, événements, historique de consommation, 
+                capacité de la pompe, et conditions de la nappe phréatique.
+                <br><br>
+                <span style="color: var(--success);">✓ Confiance IA: 94%</span>
+            `;
+
+            // Initialize charts
+            initCharts();
+        }
+
+        function initCharts() {
+            const ctx1 = document.getElementById('consumptionChart').getContext('2d');
+            const ctx2 = document.getElementById('forecastChart').getContext('2d');
+
+            // Consumption chart
+            if (consumptionChart) consumptionChart.destroy();
+            consumptionChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+                    datasets: [{
+                        label: 'Consommation (L)',
+                        data: [2800, 2950, 3100, 3400, 3200, 4200, 4850],
+                        borderColor: 'rgb(0, 212, 255)',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#8892b0' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#8892b0' }
+                        }
+                    }
+                }
+            });
+
+            // Forecast chart
+            if (forecastChart) forecastChart.destroy();
+            forecastChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Aujourd\'hui', 'Demain', 'J+2', 'J+3', 'J+4', 'J+5', 'J+6'],
+                    datasets: [{
+                        label: 'Niveau Optimal (%)',
+                        data: [75, 73, 70, 68, 72, 78, 80],
+                        backgroundColor: 'rgba(255, 0, 110, 0.6)',
+                        borderColor: 'rgb(255, 0, 110)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#8892b0' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#8892b0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Simulation
+        let lastUpdateTime = Date.now();
+        let lastConsumptionTime = Date.now();
+        
+        function simulateSystem() {
+            const now = Date.now();
+            const deltaTime = (now - lastUpdateTime) / 1000; // seconds
+            const timeSinceLastConsumption = (now - lastConsumptionTime) / 1000; // seconds
+            lastUpdateTime = now;
+            
+            // Manual stop or idle: decrease by 1% every 5 seconds
+            if (systemState.mode === 'manual' && (systemState.isIdle || !systemState.isInjecting)) {
+                if (timeSinceLastConsumption >= 5) {
+                    systemState.waterLevel -= 1; // Decrease 1% every 5 seconds
+                    lastConsumptionTime = now;
+                }
+            }
+            
+            // Automatic mode behavior
+            if (systemState.mode === 'auto') {
+                // Small natural consumption in auto mode
+                if (timeSinceLastConsumption >= 5) {
+                    systemState.waterLevel -= 1; // 1% every 5 seconds
+                    lastConsumptionTime = now;
+                }
+                
+                // Auto mode tries to maintain target level between 40-80%
+                if (systemState.waterLevel < 45) {
+                    // Critical low - inject strongly
+                    systemState.isInjecting = true;
+                    systemState.waterLevel += 1.5 * deltaTime;
+                    systemState.volumeToday += 12 * deltaTime;
+                } else if (systemState.waterLevel < systemState.targetLevel - 5) {
+                    // Below target - start injecting
+                    systemState.isInjecting = true;
+                    systemState.waterLevel += 1.2 * deltaTime;
+                    systemState.volumeToday += 10 * deltaTime;
+                } else if (systemState.waterLevel < systemState.targetLevel) {
+                    // Maintain level around target
+                    systemState.isInjecting = true;
+                    systemState.waterLevel += 0.9 * deltaTime;
+                    systemState.volumeToday += 8 * deltaTime;
+                } else if (systemState.waterLevel > 75) {
+                    // Too high - stop injecting
+                    systemState.isInjecting = false;
+                } else {
+                    // In optimal range - minimal injection
+                    systemState.isInjecting = false;
+                }
+            } else if (systemState.mode === 'manual') {
+                // Manual mode - only inject if button is pressed
+                if (systemState.isInjecting && !systemState.isIdle) {
+                    systemState.waterLevel += 1.5 * deltaTime; // Manual injection
+                    systemState.volumeToday += 12 * deltaTime;
+                }
+            }
+
+            // Stable variations with rounding
+            systemState.pressure = Math.round((2.0 + Math.random() * 0.8) * 10) / 10;
+            systemState.flow = systemState.isInjecting ? Math.round(130 + Math.random() * 30) : 0;
+            systemState.temperature = Math.round(16 + Math.random() * 4);
+            systemState.quality = Math.round(90 + Math.random() * 8);
+            systemState.turbidity = Math.round((0.8 + Math.random() * 1.0) * 10) / 10;
+            systemState.ph = Math.round((6.8 + Math.random() * 0.6) * 10) / 10;
+
+            // Clamp water level between 0 and 100 (but try to stay 40-80)
+            systemState.waterLevel = Math.max(0, Math.min(100, systemState.waterLevel));
+
+            // Check for critical water level (40% or below)
+            if (systemState.waterLevel <= 40 && !systemState.alertShown) {
+                showCriticalAlert();
+            }
+
+            updateWaterLevel(Math.round(systemState.waterLevel));
+            updateMetrics();
+        }
+
+        // Initialize (only runs after login)
+        if (sessionStorage.getItem('authenticated') === 'true') {
+            updateWaterLevel(systemState.waterLevel);
+            updateMetrics();
+            checkAlerts();
+
+            // Start simulation - more frequent for smooth animation
+            setInterval(simulateSystem, 1000);
+        }
+    </script>
+</body>
+</html>
